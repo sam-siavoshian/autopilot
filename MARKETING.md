@@ -1,4 +1,4 @@
-# autopilot — marketing copy
+# autopilot, marketing copy
 
 Drop-in copy grounded in what the skill actually does. Voice: crisp.
 
@@ -22,9 +22,9 @@ Drop-in copy grounded in what the skill actually does. Voice: crisp.
 
 ## Versus alternatives
 
-- **vs Devin / Aider / Cursor agents**: those edit-in-place during your session and ask when stuck. autopilot is designed for the case where you are not at the keyboard — silent during the run, multi-channel ping on done or blocked.
+- **vs Devin / Aider / Cursor agents**: those edit in place during your session and ask when stuck. autopilot is designed for the case where you are not at the keyboard. Silent during the run, multi-channel ping on done or blocked.
 - **vs background coding agents that push to a branch**: autopilot commits only to the current branch and never pushes. You always own the review-and-push moment.
-- **vs vibe-coded autonomous agents**: there are no implicit decisions. Every fork in the road is in `DECISION_LOG.md` with reasoning and alternatives.
+- **vs vibe-coded autonomous agents**: no implicit decisions. Every fork in the road is in `DECISION_LOG.md` with reasoning and alternatives.
 
 ## Social blurbs
 
@@ -32,7 +32,7 @@ Drop-in copy grounded in what the skill actually does. Voice: crisp.
 
 > built a Claude Code skill that ships full features while you sleep.
 >
-> plans with /autoplan, researches via Nia + context7, TDD builds against real services, attacks its own code, runs the full prod gate, commits atomically.
+> plans with /autoplan, parallel research subagents, TDD-builds against real services, attacks its own code, runs the full prod gate, commits atomically.
 >
 > never pushes. you review.
 >
@@ -48,10 +48,10 @@ Drop-in copy grounded in what the skill actually does. Voice: crisp.
 >
 > Contract:
 > - Decide everything reversible. Log it. Keep going.
-> - Halt only on four hard stops (vision conflict, missing creds, schema-breaking public contract, three failed root-cause attempts).
+> - Halt only on four hard stops (vision conflict, missing creds, schema-breaking public contract, three failed root-cause attempts on the same bug).
 > - Never push. The branch is the user's. Review is mandatory.
 >
-> Eight phases per run: bootstrap → /autoplan → parallel research subagents → /frontend-design → TDD build → adversarial break-it agent → full prod-readiness gate → atomic commits → multi-channel notify (Telegram + glasses HUD + voice + macOS).
+> Eight phases per run: bootstrap, /autoplan, parallel research subagents, /frontend-design, TDD build, adversarial break-it agent, full prod-readiness gate, atomic commits, multi-channel notify through your configured push and desktop channels.
 >
 > Real tests, real services. No Playwright. No mocked integration tests for services that are actually reachable.
 >
@@ -62,7 +62,7 @@ Drop-in copy grounded in what the skill actually does. Voice: crisp.
 ## Show HN posting criteria (per make-it-shine rules)
 
 - [x] Working: scripts tested, package validated.
-- [x] Original: no existing skill on autonomous-while-away with this contract.
+- [x] Original: focuses on the "while you sleep" use case with a hard branch-local contract.
 - [x] On-topic: builder tool, real users will care.
 - [x] Ready for scrutiny: README grounded in actual code, no hallucinated features.
 
@@ -75,4 +75,4 @@ Drop-in copy grounded in what the skill actually does. Voice: crisp.
 - No "leverage", "robust", "comprehensive", "cutting-edge", "delve", "foster", "landscape".
 - No begging for stars.
 - Hook leads with the outcome ("come back to clean commits"), not the noun.
-- Length matches content (1-page README, ~180 lines).
+- Length matches content (1-page README).

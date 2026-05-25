@@ -6,7 +6,7 @@ Read this in full before phase 1. It is the source of truth for sequencing.
 
 Goal: lock in vision, create paper trail, snapshot state.
 
-1. Verify identity + memory are loaded. Call `jarvis_get_context` if not already done this session.
+1. Verify session memory is loaded. If you have a context/memory MCP tool configured, call its session-start fetch now. Skip if not configured.
 2. Re-read the user's full prompt. Extract:
    - Problem statement (the WHY)
    - Target user
@@ -193,13 +193,12 @@ Definition of done: clean commit graph, REVIEW_SUMMARY.md complete, working tree
 
 Goal: tell user the work is ready for review across the channels they use when away.
 
-1. `bash ${SKILL_DIR}/scripts/notify.sh done` — fires Telegram + glasses + voice (if home) + mac notification.
+1. `bash ${SKILL_DIR}/scripts/notify.sh done` — writes `.notify-queue.json` with per-channel message bodies AND fires the local desktop banner. The autopilot Claude then reads the queue and invokes whichever push/hud/tts MCP tools the user has configured. See [notification.md](notification.md).
 2. The notification body links to `REVIEW_SUMMARY.md` path + commit range + how to start a local preview if relevant.
-3. Save memory: `jarvis_save_memory` with summary + run dir.
-4. Promote key facts: `jarvis_promote_to_fact` for the shipped component/feature name.
-5. Update RUN_LOG.md with final status, total time, commit count, test count.
+3. If a persistent-memory MCP tool is configured, write a one-paragraph summary of what shipped + run dir path. Otherwise skip.
+4. Update RUN_LOG.md with final status, total time, commit count, test count.
 
-Definition of done: user has been pinged on every available channel, memory written, run dir self-contained.
+Definition of done: user has been pinged on every configured channel + the local desktop banner, run dir is self-contained.
 
 ## Recovery & resume
 

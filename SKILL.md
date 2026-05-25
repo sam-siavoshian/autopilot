@@ -1,6 +1,6 @@
 ---
 name: autopilot
-description: Ship a complete production-ready feature end-to-end while the user sleeps or is away. Reads vision/context from the user, runs /autoplan, fans out aggressive parallel research subagents (Nia, context7, general-purpose) only when needed, executes test-driven implementation with /frontend-design for any UI, runs adversarial break-it testing, full prod-readiness checklist (security, perf, observability, scale, RLS, edge cases, race conditions), commits atomically to current branch (NEVER pushes), and notifies the user via Telegram + glasses + voice when ready for review. Never blocks for technical questions (researches them). Only blocks user for truly irreversible vision/UX forks after exhausting reasoning, research, and tests. Use when the user says "autopilot", "auto pilot", "ship this for me", "build this while I sleep", "take this and ship it", "you handle it", or invokes /autopilot. YC-founder bar, zero slop, no playwright, real tests against real services.
+description: Ship a complete production-ready feature end-to-end while the user sleeps or is away. Reads vision/context from the user, runs /autoplan, fans out aggressive parallel research subagents (context7, Nia, general-purpose) only when needed, executes test-driven implementation with /frontend-design for any UI, runs adversarial break-it testing, full prod-readiness checklist (security, perf, observability, scale, RLS, edge cases, race conditions), commits atomically to current branch (NEVER pushes), and notifies the user via their configured push + desktop channels when ready for review. Never blocks for technical questions (researches them). Only blocks user for truly irreversible vision/UX forks after exhausting reasoning, research, and tests. Use when the user says "autopilot", "auto pilot", "ship this for me", "build this while I sleep", "take this and ship it", "you handle it", or invokes /autopilot. Production bar, zero slop, no playwright, real tests against real services.
 ---
 
 # Autopilot
@@ -41,17 +41,17 @@ Trigger when user says any of:
 5. Adversarial      — try to break it: edges, security, races, failures
 6. Prod gate        — /code-review high, /cso, real prod checklist
 7. Commit           — atomic commits to current branch (NO push)
-8. Notify           — Telegram + glasses + voice + REVIEW_SUMMARY.md
+8. Notify           — push + desktop banner + REVIEW_SUMMARY.md
 ```
 
 Each phase is detailed in [references/workflow.md](references/workflow.md). Read it once at start of run.
 
 ## Boot sequence (run these in order, immediately)
 
-1. **Confirm Jarvis context loaded** — if `jarvis_get_context` has not been called this session, call it now. Identity matters. Memory matters.
+1. **Confirm session memory loaded** — if you have a memory/context MCP tool configured, call its session-start fetch now. Skip if not configured.
 2. **Capture vision** — re-read user's full message. Pull every requirement, constraint, brand cue, UX hint. Save verbatim to `$AUTOPILOT_RUN_DIR/vision.md`.
 3. **Run init script** — `bash ${SKILL_DIR}/scripts/init_run.sh "<short-slug>"`. Creates run dir, snapshots git state, creates `RUN_LOG.md`, `DECISION_LOG.md`. Exports `AUTOPILOT_RUN_DIR` path on stdout. Capture and export it.
-4. **Acknowledge briefly** — one line to user. Example: `On it, sir. Autopilot engaged. Will notify on review-ready or hard stop.` Then go silent until done.
+4. **Acknowledge briefly** — one line to user. Example: `Autopilot engaged. Will notify on review-ready or hard stop.` Then go silent until done.
 5. **Begin phase 1.**
 
 ## Phase 1 — Plan
@@ -66,10 +66,10 @@ Each phase is detailed in [references/workflow.md](references/workflow.md). Read
 Do NOT spawn research subagents reflexively. Spawn them only when the plan has a concrete unknown reasoning cannot close. Examples warranting research:
 
 - Library API surface or breaking change in last 18 months → context7
-- Existing implementation pattern for a tricky algorithm → `nia github` / `nia tracer`
-- Research paper or technique → `nia papers`
-- Latest world state (model versions, pricing, SDK changes) → `jarvis_research`
-- Prior decisions for this user → `jarvis_search_memories` / `jarvis_get_fact`
+- Existing implementation pattern for a tricky algorithm → Nia (github / tracer mode) if available, else web search
+- Research paper or technique → Nia papers if available, else web search
+- Latest world state (model versions, pricing, SDK changes) → web search MCP / live-fetch MCP
+- Prior decisions for this user → your memory MCP tool, if configured
 
 When in doubt: spawn research, do not interrupt the user. See [references/research-protocol.md](references/research-protocol.md).
 
@@ -127,15 +127,17 @@ Every red item gets fixed. Re-run. Only proceed when prod_check.sh exits zero.
 
 ## Phase 8 — Notify
 
-`bash ${SKILL_DIR}/scripts/notify.sh done` fires multi-channel ping:
-- Telegram via `jarvis_telegram_send` (always, user may be away)
-- Glasses HUD via `jarvis_glasses_display` (always, short text)
-- Voice via `jarvis_say` (only if user marked active state as home + AirPods)
-- macOS notification via `osascript` (always, local fallback)
+`bash ${SKILL_DIR}/scripts/notify.sh done` writes a structured `.notify-queue.json` describing the message for each channel. The skill then invokes whatever notify MCP tools the user has configured (push, TTS, HUD). The local desktop banner fires directly via `osascript` (macOS) or `notify-send` (Linux).
+
+Configured channels (substitute whichever MCP tools the user has):
+- `push`: a phone-reaching tool (e.g. Telegram bot, Pushover, ntfy, Discord webhook)
+- `tts`: a text-to-speech tool (optional)
+- `hud`: a wearable/HUD tool (optional)
+- `desktop`: always on, local banner
 
 Notification body MUST link to `REVIEW_SUMMARY.md` and the commit range.
 
-Then call `jarvis_save_memory` with one-paragraph summary of what shipped + run dir path. Then `jarvis_promote_to_fact` with the key shipped artifact (component / feature / commit SHA).
+After notify: if a persistent-memory MCP tool is configured, write a one-paragraph summary of what shipped + run dir path. Otherwise skip.
 
 ## Hard-stop protocol
 

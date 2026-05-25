@@ -27,7 +27,7 @@ The user reviews `DECISION_LOG.md` after the run. If they disagree, they pivot. 
 If and only if ALL of these are true for a question: block, ping user.
 
 - The decision is irreversible OR high-magnitude (data loss, public API contract, brand voice, customer-facing wording, breaking schema change).
-- You exhausted: reading the codebase, reading vision.md, reasoning, spawning research, asking jarvis memory.
+- You exhausted: reading the codebase, reading vision.md, reasoning, spawning research, and any configured memory tool.
 - No reasonable default exists, OR the user gave conflicting signals that you cannot reconcile from context.
 - Choosing wrong would force a major rework, not a small edit.
 
@@ -54,7 +54,7 @@ These all get a log entry, not a ping:
 - "Title case or sentence case for nav?" → match existing nav. If none → sentence case (modern default). Log.
 - "API path: `/api/v1/things` or `/api/things`?" → check existing routes. Match. Log.
 - "Should the modal close on outside click?" → yes (standard expectation), unless content is destructive (drafts, payment).
-- "Defer rate limiting until users actually hit limits?" → no, add basic rate limit now (per CLAUDE.md prod readiness).
+- "Defer rate limiting until users actually hit limits?" → no, add basic rate limit now (per prod-readiness.md).
 
 ## Examples — decisions to ESCALATE
 

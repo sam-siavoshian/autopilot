@@ -5,10 +5,11 @@
 #   notify.sh blocked "<one-line reason>"
 #   notify.sh progress "<short status>"
 #
-# The script writes structured notification entries to
+# Writes structured per-channel message bodies to
 # $AUTOPILOT_RUN_DIR/.notify-queue.json. The autopilot Claude reads
-# the queue and invokes the actual MCP tools (telegram, glasses, voice).
-# It also fires the macOS notification directly via osascript.
+# the queue and invokes whichever push/hud/tts MCP tools the user
+# has configured. Fires the local desktop banner directly via
+# osascript (macOS) or notify-send (Linux).
 
 set -euo pipefail
 
@@ -51,7 +52,7 @@ fi
 # Compose channel-specific message bodies.
 case "$MODE" in
   done)
-    TELEGRAM_BODY="✅ Autopilot done — $SLUG
+    PUSH_BODY="✅ Autopilot done — $SLUG
 
 $COMMIT_COUNT commits on branch $BRANCH.
 
@@ -59,16 +60,16 @@ Review: $SUMMARY_PATH
 Run dir: $AUTOPILOT_RUN_DIR
 
 NOT pushed. You review then push."
-    GLASSES_BODY="✅ $SLUG ready — $COMMIT_COUNT commits"
-    VOICE_BODY="Autopilot complete, sir. $SLUG is ready for review on the current branch."
-    MAC_TITLE="Autopilot ✅ $SLUG"
-    MAC_SUBTITLE="$COMMIT_COUNT commits ready for review"
-    MAC_BODY="Review at $SUMMARY_PATH"
-    MAC_SOUND="Glass"
+    HUD_BODY="✅ $SLUG ready — $COMMIT_COUNT commits"
+    TTS_BODY="Autopilot complete. $SLUG is ready for review on the current branch."
+    DESKTOP_TITLE="Autopilot ✅ $SLUG"
+    DESKTOP_SUBTITLE="$COMMIT_COUNT commits ready for review"
+    DESKTOP_BODY="Review at $SUMMARY_PATH"
+    DESKTOP_SOUND="Glass"
     ;;
   blocked)
     REASON="${EXTRA:-no reason supplied}"
-    TELEGRAM_BODY="⛔ Autopilot blocked — $SLUG
+    PUSH_BODY="⛔ Autopilot blocked — $SLUG
 
 Reason: $REASON
 
@@ -76,26 +77,26 @@ Context: $BLOCKED_PATH
 Run dir: $AUTOPILOT_RUN_DIR
 
 I will wait. Reply when ready."
-    GLASSES_BODY="⛔ Blocked: $REASON"
-    VOICE_BODY="Sir, autopilot is blocked on $REASON. I am holding."
-    MAC_TITLE="Autopilot ⛔ BLOCKED"
-    MAC_SUBTITLE="$REASON"
-    MAC_BODY="$BLOCKED_PATH"
-    MAC_SOUND="Sosumi"
+    HUD_BODY="⛔ Blocked: $REASON"
+    TTS_BODY="Autopilot is blocked on $REASON. Holding."
+    DESKTOP_TITLE="Autopilot ⛔ BLOCKED"
+    DESKTOP_SUBTITLE="$REASON"
+    DESKTOP_BODY="$BLOCKED_PATH"
+    DESKTOP_SOUND="Sosumi"
     ;;
   progress)
     STATUS="${EXTRA:-progress}"
-    TELEGRAM_BODY="🛠 Autopilot progress — $SLUG
+    PUSH_BODY="🛠 Autopilot progress — $SLUG
 
 $STATUS
 
 Run log: $AUTOPILOT_RUN_DIR/RUN_LOG.md"
-    GLASSES_BODY="🛠 $SLUG — $STATUS"
-    VOICE_BODY=""   # silent on progress
-    MAC_TITLE="Autopilot 🛠 $SLUG"
-    MAC_SUBTITLE="$STATUS"
-    MAC_BODY="$AUTOPILOT_RUN_DIR/RUN_LOG.md"
-    MAC_SOUND="Tink"
+    HUD_BODY="🛠 $SLUG — $STATUS"
+    TTS_BODY=""   # silent on progress
+    DESKTOP_TITLE="Autopilot 🛠 $SLUG"
+    DESKTOP_SUBTITLE="$STATUS"
+    DESKTOP_BODY="$AUTOPILOT_RUN_DIR/RUN_LOG.md"
+    DESKTOP_SOUND="Tink"
     ;;
   *)
     echo "unknown mode: $MODE" >&2
@@ -108,9 +109,9 @@ json_escape() {
   python3 -c 'import json,sys;print(json.dumps(sys.stdin.read()))'
 }
 
-T_TELEGRAM=$(printf '%s' "$TELEGRAM_BODY" | json_escape)
-T_GLASSES=$(printf '%s' "$GLASSES_BODY" | json_escape)
-T_VOICE=$(printf '%s' "$VOICE_BODY" | json_escape)
+T_PUSH=$(printf '%s' "$PUSH_BODY" | json_escape)
+T_HUD=$(printf '%s' "$HUD_BODY" | json_escape)
+T_TTS=$(printf '%s' "$TTS_BODY" | json_escape)
 T_MODE=$(printf '%s' "$MODE" | json_escape)
 T_TS=$(printf '%s' "$TS" | json_escape)
 
@@ -120,20 +121,22 @@ cat > "$QUEUE" <<EOF
   "mode": $T_MODE,
   "timestamp": $T_TS,
   "channels": {
-    "telegram": $T_TELEGRAM,
-    "glasses": $T_GLASSES,
-    "voice": $T_VOICE
+    "push": $T_PUSH,
+    "hud": $T_HUD,
+    "tts": $T_TTS
   }
 }
 EOF
 
-# Fire macOS notification directly. Best-effort.
+# Fire the local desktop banner directly. Best-effort.
 if command -v osascript >/dev/null 2>&1; then
   # AppleScript needs literal double-quoted strings; escape any double-quotes in inputs.
   esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
   osascript <<APPLESCRIPT >/dev/null 2>&1 || true
-display notification "$(esc "$MAC_BODY")" with title "$(esc "$MAC_TITLE")" subtitle "$(esc "$MAC_SUBTITLE")" sound name "$MAC_SOUND"
+display notification "$(esc "$DESKTOP_BODY")" with title "$(esc "$DESKTOP_TITLE")" subtitle "$(esc "$DESKTOP_SUBTITLE")" sound name "$DESKTOP_SOUND"
 APPLESCRIPT
+elif command -v notify-send >/dev/null 2>&1; then
+  notify-send "$DESKTOP_TITLE" "$DESKTOP_BODY" >/dev/null 2>&1 || true
 fi
 
 echo "$QUEUE"

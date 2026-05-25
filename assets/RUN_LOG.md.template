@@ -50,8 +50,8 @@ Run dir: {{RUN_DIR}}
 
 ### Phase 8 — Notify
 - [ ] notify.sh done fired
-- [ ] jarvis_save_memory written
-- [ ] jarvis_promote_to_fact written
+- [ ] Configured push/hud/tts MCP tools invoked (or skipped if absent)
+- [ ] Memory tool updated (if configured)
 
 ## Timeline
 
