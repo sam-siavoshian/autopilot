@@ -1,0 +1,27 @@
+# Autopilot run artifacts (created at runtime under $AUTOPILOT_HOME, normally ~/.autopilot)
+.autopilot/
+runs/
+
+# Skill packaging artifacts
+*.skill
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# Python (for scripts)
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.pytest_cache/
+
+# Logs
+*.log
