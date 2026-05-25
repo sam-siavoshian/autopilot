@@ -1,0 +1,68 @@
+# Autopilot run — {{SLUG}}
+
+Started: {{TIMESTAMP}}
+Run dir: {{RUN_DIR}}
+
+## Status
+
+- Current phase: 0 — Bootstrap
+- Last update: {{TIMESTAMP}}
+
+## Phase log
+
+### Phase 0 — Bootstrap
+- [x] Run dir created
+- [ ] Vision captured to vision.md
+- [ ] State snapshotted
+
+### Phase 1 — Plan
+- [ ] /autoplan invoked
+- [ ] plan.md written
+- [ ] Unknowns enumerated
+
+### Phase 2 — Research blitz (if needed)
+- [ ] Subagents dispatched (parallel)
+- [ ] Findings aggregated in research/
+- [ ] SYNTHESIS.md written
+
+### Phase 3 — UX & design (if UI)
+- [ ] /frontend-design invoked
+- [ ] Design variants generated (if greenfield)
+- [ ] Design assets in design/
+
+### Phase 4 — TDD build
+- [ ] First failing test written
+- [ ] Feature slices implemented + tested + committed (one bullet per slice)
+
+### Phase 5 — Adversarial
+- [ ] Adversarial subagent dispatched
+- [ ] All P0/P1 fixed
+- [ ] Re-run clean
+
+### Phase 6 — Prod gate
+- [ ] /code-review at high effort
+- [ ] /cso security audit
+- [ ] prod_check.sh exit 0
+
+### Phase 7 — Commit
+- [ ] Atomic commits on current branch
+- [ ] REVIEW_SUMMARY.md complete
+
+### Phase 8 — Notify
+- [ ] notify.sh done fired
+- [ ] jarvis_save_memory written
+- [ ] jarvis_promote_to_fact written
+
+## Timeline
+
+| Phase | Started | Finished | Notes |
+|-------|---------|----------|-------|
+| 0     |         |          |       |
+| 1     |         |          |       |
+| 2     |         |          |       |
+| 3     |         |          |       |
+| 4     |         |          |       |
+| 5     |         |          |       |
+| 6     |         |          |       |
+| 7     |         |          |       |
+| 8     |         |          |       |

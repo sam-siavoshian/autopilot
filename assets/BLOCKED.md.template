@@ -1,0 +1,38 @@
+# Autopilot BLOCKED — {{SLUG}}
+
+Blocked at: <UTC timestamp>
+
+## One-line reason
+
+<what is blocking us>
+
+## What was tried
+
+- <thing 1>
+- <thing 2>
+- <thing 3>
+
+## Why it cannot be resolved autonomously
+
+<concise reasoning — which hard-stop category from references/decision-rules.md applies>
+
+## Smallest decision needed from user
+
+<the narrowest possible question, with 2-4 concrete options listed>
+
+Option A: <option>
+Option B: <option>
+Option C: <option>
+
+## Context
+
+- Plan: <run-dir>/plan.md
+- Decision log so far: <run-dir>/DECISION_LOG.md
+- Current diff: \`git diff <START_SHA>..HEAD\`
+- Run dir: <run-dir>
+
+## What I will NOT do while waiting
+
+- I will not retry the blocked decision.
+- I will not push code.
+- I will not modify the branch beyond what is already committed.

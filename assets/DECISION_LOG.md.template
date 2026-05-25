@@ -1,0 +1,16 @@
+# Autopilot decision log — {{SLUG}}
+
+Started: {{TIMESTAMP}}
+
+Every non-obvious decision made autonomously during this run.
+
+Format:
+```
+## <UTC timestamp> — <title>
+**Choice**: <what was chosen>
+**Why**: <reason>
+**Alternatives considered**: <list>
+**Reversibility**: two-way | one-way
+```
+
+Use `scripts/decision_log.py` to append entries.

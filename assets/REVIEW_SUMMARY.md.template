@@ -1,0 +1,53 @@
+# Review Summary — {{SLUG}}
+
+Generated: {{TIMESTAMP}}
+
+## TL;DR
+
+<one-paragraph summary of what shipped — autopilot fills this in>
+
+## Status
+
+- Branch: <branch>
+- Commits: <N> (see below)
+- Tests: <N passed, X% coverage>
+- prod_check.sh: PASS
+
+## What changed
+
+<bulleted list of feature slices that landed, one bullet per slice>
+
+## Commits
+
+\`\`\`
+<git log $START_SHA..HEAD --oneline>
+\`\`\`
+
+## What to verify on review
+
+- [ ] Read DECISION_LOG.md for autonomous decisions.
+- [ ] Skim each commit (each is bisectable on its own).
+- [ ] Run the app locally and exercise the new feature.
+- [ ] If UI: open screenshots/ and compare with design/.
+- [ ] Read research/SYNTHESIS.md if research was done.
+
+## Open items
+
+<list anything intentionally deferred, with rationale and link to DECISION_LOG entry>
+
+## How to ship
+
+\`\`\`
+git log <START_SHA>..HEAD --stat
+git push origin <branch>
+\`\`\`
+
+## How to revert
+
+\`\`\`
+git revert <START_SHA>..HEAD
+\`\`\`
+
+## Cost / risk notes
+
+<anything the user should know that doesn't fit above — e.g. new env vars needed in prod, new dependency added, schema change rollout plan>
